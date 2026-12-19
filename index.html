@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#141517">
+    <title>Trimforge — Мастерская брони</title>
+    <link rel="icon" href="./assets/mc/item/mace.png">
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.169.0/examples/jsm/"}}
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="mark pixel" data-art="anvil"></span><span>TRIM<span class="brand-accent">FORGE</span></span>
+      </div><span class="version"><i></i> JAVA EDITION <b>26.3</b></span>
+      <div class="head-actions">
+        <button id="share" aria-label="Поделиться ссылкой" class="btn"><span data-icon="link"></span><span>Поделиться</span></button>
+        <button id="png" class="btn primary"><span data-icon="download"></span><span>Скачать PNG</span></button>
+      </div>
+    </header>
+    <main>
+      <div class="heading">
+        <div class="crumb"><span data-icon="box"></span> РЕДАКТОР <b>/</b> ARMOR TRIMS
+        </div>
+        <div class="heading-row">
+          <h1>Мастерская брони</h1>
+          <button id="random" class="btn shuffle"><span data-icon="dice"></span>Рандом</button>
+        </div>
+      </div>
+      <button id="missing" class="warning" hidden></button>
+      <pre id="missingPaths" hidden></pre>
+      <div class="workspace">
+        <aside class="panel sidebar">
+          <div class="tabs" role="tablist" aria-label="Параметры">
+            <button role="tab" aria-selected="true" aria-controls="equipment" id="armorTab"><span data-icon="shield"></span>Броня</button>
+            <button role="tab" aria-selected="false" aria-controls="character" id="characterTab"><span data-icon="person"></span>Персонаж</button>
+          </div>
+          <section id="equipment" role="tabpanel" aria-labelledby="armorTab">
+            <div class="field">
+              <div class="fieldhead">
+                <h2>Слот брони</h2>
+                <label class="multi"><input type="checkbox" id="multi"> Несколько</label>
+                <button id="lock-slot" class="mini"></button>
+              </div>
+              <small id="activeSlot" hidden></small><div id="slots" class="slots">
+              </div>
+            </div>
+            <div class="field">
+              <div class="fieldhead">
+                <label for="base">Материал брони</label>
+                <button id="lock-base" class="mini"></button>
+              </div>
+              <div class="selectbox"><span id="metalIcon" class="pixel"></span>
+                <button id="base" aria-haspopup="dialog"></button><span data-icon="chevron"></span>
+              </div>
+              <label id="dyeRow" class="dye" hidden>Цвет кожи <small id="mixedDye"></small>
+                <input id="dye" type="color"></label>
+            </div>
+            <div class="field">
+              <div class="fieldhead">
+                <h2>Шаблон отделки <small id="mixedPattern"></small></h2>
+                <button id="lock-pattern" class="mini"></button>
+              </div>
+              <div id="motifs" class="motifs">
+              </div>
+              <button class="all-patterns" id="allPatterns">Все шаблоны <span data-icon="arrow"></span></button>
+            </div>
+            <div class="field pigment">
+              <div class="fieldhead">
+                <h2>Материал отделки</h2>
+                <button id="lock-ore" class="mini"></button>
+              </div>
+              <div id="oreInfo" class="ore-name">
+              </div>
+              <div id="ores" class="ores">
+              </div>
+            </div>
+            <button class="btn setall" id="apply" title="Скопировать параметры активного слота на все четыре предмета"><span data-icon="layers"></span>Применить ко всему сету</button>
+          </section>
+          <section id="character" role="tabpanel" aria-labelledby="characterTab" hidden>
+            <h2>Скин персонажа</h2>
+            <button id="skinDrop" class="drop"><span data-icon="upload"></span><b>Загрузить скин</b><small>Перетащите PNG · 64 × 64</small></button>
+            <input type="file" id="skinFile" accept="image/png" hidden>
+            <div class="skin-meta"><span id="skinName"></span>
+              <button class="textbtn" id="resetSkin">Сбросить</button>
+            </div>
+            <label class="stack">Модель рук
+              <select id="arms"><option value="classic">Широкие · Classic / Steve, 4px</option><option value="slim">Тонкие · Slim / Alex, 3px</option></select></label>
+            <label class="switchline">Внешний слой скина
+              <input type="checkbox" id="outer" checked></label>
+          </section>
+          <div class="resources">
+            <button id="openAssets"><span data-icon="package"></span>Импорт текстур<span data-icon="plus"></span></button>
+          </div>
+        </aside>
+        <div class="right">
+          <section class="viewport panel" id="viewport" aria-label="Интерактивная модель брони">
+            <button id="skinHint" class="glass">Загрузить скин</button><div id="scene">
+            </div>
+            <div class="view-top">
+              <div class="view-label"><i></i> 3D-ПРОСМОТР
+              </div>
+              <button aria-expanded="false" aria-controls="lightPanel" id="lightButton" class="glass"><span data-icon="sun"></span><span id="lightTitle">День</span><span data-icon="chevron"></span></button>
+            </div>
+            <div id="lightPanel" class="pop" hidden>
+              <h3>Освещение</h3>
+              <label class="mountain-toggle">Горный фон <input type="checkbox" id="landscape" checked></label>
+              <div class="light-modes">
+                <button id="day">День</button>
+                <button id="night">Ночь</button>
+              </div>
+              <label for="time">Время суток <output id="clock"></output></label>
+              <input id="time" type="range" min="0" max="23.99" step=".01">
+            </div>
+            <div class="view-bottom">
+              <div class="viewport-hint"><span data-icon="mouse"></span> Вращайте модель мышью
+              </div>
+              <div class="view-tools">
+                <div class="pose"><span data-icon="pose"></span>
+                  <select id="pose" aria-label="Поза персонажа"></select><span data-icon="chevron"></span>
+                </div>
+                <button id="spin" class="toolbtn" aria-label="Автовращение" title="Автовращение"><span data-icon="rotate"></span></button>
+                <button id="resetView" class="toolbtn" aria-label="Сбросить ракурс" title="Сбросить ракурс"><span data-icon="focus"></span></button>
+              </div>
+            </div>
+          </section>
+          <section class="panel command">
+            <div class="card-head">
+              <h2><span data-icon="terminal"></span>Команда выдачи</h2>
+              <button class="textbtn" id="showCommands">Весь сет <span data-icon="arrow"></span></button>
+            </div>
+            <div class="codebox"><code id="give"></code>
+              <button class="mini" id="copyCommand" title="Скопировать команду" aria-label="Скопировать команду"><span data-icon="copy"></span></button>
+            </div>
+          </section>
+          <section class="panel history">
+            <div class="card-head">
+              <h2><span data-icon="history"></span>История сборок</h2><span id="historyCount" class="mono"></span>
+            </div>
+            <div id="history" class="history-list">
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <div class="dialog-top">
+        <h2 id="dialogTitle"></h2>
+        <button id="closeDialog" class="mini" aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <div id="dialogBody">
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite">
+    </div>
+    <script type="module" src="./js/main.js">
+    </script>
+  </body>
+</html>
